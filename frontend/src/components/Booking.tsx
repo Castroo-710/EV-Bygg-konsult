@@ -34,13 +34,13 @@ export default function Booking() {
       <div className="mx-auto max-w-3xl px-6 py-24">
         <div className="text-center">
           <p className="text-sm font-semibold uppercase tracking-widest text-amber-500">
-            Boka möte
+            Nästa steg
           </p>
           <h2 className="mt-2 text-3xl font-bold text-white md:text-4xl">
-            Boka en kostnadsfri konsultation
+            Vad behöver ditt projekt?
           </h2>
           <p className="mt-4 text-slate-300">
-            Berätta kort om ditt projekt så återkommer vi inom en arbetsdag med en tid som passar.
+            Berätta om dina planer så föreslår vi ett upplägg och en offert.
           </p>
         </div>
 
@@ -107,7 +107,7 @@ export default function Booking() {
 
           <div className="flex flex-col gap-1.5 sm:col-span-2">
             <label htmlFor="booking-type" className="text-sm font-medium text-slate-200">
-              Typ av projekt
+              Vad behöver du hjälp med?
             </label>
             <select
               id="booking-type"
@@ -117,7 +117,7 @@ export default function Booking() {
               className="rounded-md border border-slate-700 bg-slate-800 px-4 py-2.5 text-white focus:border-amber-500 focus:outline-none"
             >
               <option value="" disabled>
-                Välj typ av projekt…
+                Välj tjänst…
               </option>
               {services.map((service) => (
                 <option key={service.title} value={service.title}>
@@ -137,7 +137,7 @@ export default function Booking() {
               name="message"
               rows={4}
               className="rounded-md border border-slate-700 bg-slate-800 px-4 py-2.5 text-white placeholder:text-slate-500 focus:border-amber-500 focus:outline-none"
-              placeholder="Berätta kort om ditt projekt..."
+              placeholder="Vad vill du bygga, ändra eller utreda?"
             />
           </div>
 
@@ -165,11 +165,11 @@ export default function Booking() {
               disabled={status === 'sending'}
               className="w-full rounded-md bg-amber-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-amber-700 disabled:opacity-60 sm:w-auto"
             >
-              {status === 'sending' ? 'Skickar...' : 'Skicka bokningsförfrågan'}
+              {status === 'sending' ? 'Skickar...' : 'Skicka en förfrågan'}
             </button>
             {status === 'success' && (
               <p className="mt-3 text-sm text-emerald-400">
-                Tack! Din förfrågan är mottagen — vi hör av oss inom kort.
+                Tack! Din förfrågan är mottagen. Vi återkommer med förslag på upplägg och offert.
               </p>
             )}
             {status === 'error' && (

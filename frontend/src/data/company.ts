@@ -1,8 +1,10 @@
 export const company = {
-  name: 'EV-Byggkonsult',
-  tagline: 'Från idé till färdigt bygge',
+  name: 'EV Byggkonsult',
+  tagline: 'Byggkonstruktion och kontrollansvar.',
+  logoSubtitle: 'Byggkonstruktion & kontrollansvar',
   description:
-    'Vi hjälper privatpersoner och företag i Stockholmsregionen med nybyggnation, om- och tillbyggnad samt renovering — från första skiss till slutbesiktning.',
+    'Från tidiga utredningar till färdiga konstruktionshandlingar. Vi hjälper dig att ta nästa steg i ditt byggprojekt.',
+  audience: 'För byggherrar, fastighetsägare, entreprenörer, arkitekter och privatpersoner.',
   phone: '072 406 16 34',
   phoneHref: 'tel:+46724061634',
   email: 'evbyggkonsult@gmail.com',
@@ -16,9 +18,8 @@ export const company = {
 }
 
 export const navLinks = [
-  { label: 'Hem', href: '/#hem' },
   { label: 'Tjänster', href: '/#tjanster' },
+  { label: 'Kontrollansvarig', href: '/tjanster/kontrollansvarig/' },
   { label: 'Om oss', href: '/#om-oss' },
-  { label: 'Projekt', href: '/#projekt' },
   { label: 'Kontakt', href: '/#kontakt' },
 ]

@@ -24,7 +24,13 @@ export default function Footer() {
       <div className="mx-auto max-w-6xl px-6 py-12">
         <div className="flex flex-col gap-10 md:flex-row md:justify-between">
           <div>
-            <div className="text-lg font-bold text-white">{company.name}</div>
+            <div className="text-lg font-bold text-white">
+              {company.name}
+              <span className="text-amber-500">.</span>
+            </div>
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              {company.logoSubtitle}
+            </div>
             <p className="mt-2 max-w-xs text-sm text-slate-400">{company.description}</p>
             <div className="mt-4 flex gap-4">
               <a
@@ -50,7 +56,7 @@ export default function Footer() {
 
           <div>
             <div className="text-sm font-semibold uppercase tracking-wide text-slate-300">
-              Navigering
+              Utforska
             </div>
             <ul className="mt-4 space-y-2">
               {navLinks.map((link) => (

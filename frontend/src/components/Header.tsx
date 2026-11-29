@@ -8,11 +8,17 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <a href="/#hem" className="text-lg font-bold tracking-tight text-slate-900">
-          {company.name}
+        <a href="/#hem" className="leading-tight">
+          <span className="block text-lg font-bold tracking-tight text-slate-900">
+            {company.name}
+            <span className="text-amber-600">.</span>
+          </span>
+          <span className="hidden text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:block">
+            {company.logoSubtitle}
+          </span>
         </a>
 
-        <nav className="hidden items-center gap-8 md:flex">
+        <nav className="hidden items-center gap-8 lg:flex">
           {navLinks.map((link) => (
             <a
               key={link.href}
@@ -24,10 +30,10 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-4 md:flex">
+        <div className="hidden items-center gap-4 lg:flex">
           <a
             href={company.phoneHref}
-            className="flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-amber-600"
+            className="hidden items-center gap-2 text-sm font-medium text-slate-600 hover:text-amber-600 xl:flex"
           >
             <Phone size={16} />
             {company.phone}
@@ -36,11 +42,11 @@ export default function Header() {
             href="/#boka"
             className="rounded-md bg-amber-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-amber-700"
           >
-            Boka konsultation
+            Få en offert
           </a>
         </div>
 
-        <div className="flex items-center gap-3 md:hidden">
+        <div className="flex items-center gap-3 lg:hidden">
           <a
             href={company.phoneHref}
             className="flex items-center gap-1.5 rounded-md bg-amber-600 px-3 py-2 text-sm font-semibold text-white"
@@ -61,7 +67,7 @@ export default function Header() {
       </div>
 
       {open && (
-        <nav className="border-t border-slate-200 bg-white px-6 py-4 md:hidden">
+        <nav className="border-t border-slate-200 bg-white px-6 py-4 lg:hidden">
           <ul className="flex flex-col gap-4">
             {navLinks.map((link) => (
               <li key={link.href}>
@@ -80,7 +86,7 @@ export default function Header() {
                 onClick={() => setOpen(false)}
                 className="mt-2 block rounded-md bg-amber-600 px-4 py-2 text-center text-sm font-semibold text-white"
               >
-                Boka konsultation
+                Få en offert
               </a>
             </li>
           </ul>

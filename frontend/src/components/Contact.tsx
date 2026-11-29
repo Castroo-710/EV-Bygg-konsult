@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Phone, Mail, MapPin } from 'lucide-react'
+import { Phone, Mail, MapPin, FileImage } from 'lucide-react'
 import { company } from '../data/company'
 import { submitNetlifyForm } from '../lib/netlifyForm'
 
@@ -27,10 +27,21 @@ export default function Contact() {
     <section id="kontakt" className="mx-auto max-w-6xl px-6 py-24">
       <div className="max-w-2xl">
         <p className="text-sm font-semibold uppercase tracking-widest text-amber-600">Kontakt</p>
-        <h2 className="mt-2 text-3xl font-bold text-slate-900 md:text-4xl">Hör av dig</h2>
+        <h2 className="mt-2 text-3xl font-bold text-slate-900 md:text-4xl">
+          Få en offert på ditt projekt.
+        </h2>
         <p className="mt-4 text-slate-600">
-          Har du frågor eller vill diskutera ett projekt? Ring, mejla eller skicka ett meddelande
-          så återkommer vi så snart vi kan.
+          Beskriv vad du behöver hjälp med. Vi återkommer med förslag på upplägg och offert.
+        </p>
+        <p className="mt-8 text-sm font-semibold uppercase tracking-widest text-amber-600">
+          EV Byggkonsult
+        </p>
+        <h3 className="mt-2 font-semibold text-slate-900">
+          Vi hjälper dig att hitta rätt nästa steg.
+        </h3>
+        <p className="mt-2 text-slate-600">
+          Du behöver inte veta exakt vilken tjänst du ska välja. Berätta vad du vill förändra,
+          bygga eller utreda.
         </p>
       </div>
 
@@ -63,6 +74,16 @@ export default function Contact() {
             <div>
               <div className="font-semibold text-slate-900">Adress</div>
               <div className="text-sm text-slate-600">{company.address}</div>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-4 rounded-xl border border-slate-200 p-5">
+            <FileImage className="mt-0.5 shrink-0 text-amber-600" size={20} />
+            <div>
+              <div className="font-semibold text-slate-900">Har du ritningar eller foton?</div>
+              <div className="text-sm text-slate-600">
+                Skicka dem gärna direkt med e-post och beskriv vad förfrågan gäller.
+              </div>
             </div>
           </div>
         </div>
@@ -120,6 +141,7 @@ export default function Contact() {
               name="message"
               rows={5}
               required
+              placeholder="Vad vill du bygga, ändra eller utreda?"
               className="rounded-md border border-slate-300 px-4 py-2.5 focus:border-amber-500 focus:outline-none"
             />
           </div>
@@ -148,11 +170,11 @@ export default function Contact() {
               disabled={status === 'sending'}
               className="w-full rounded-md bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-60 sm:w-auto"
             >
-              {status === 'sending' ? 'Skickar...' : 'Skicka meddelande'}
+              {status === 'sending' ? 'Skickar...' : 'Skicka en förfrågan'}
             </button>
             {status === 'success' && (
               <p className="mt-3 text-sm text-emerald-600">
-                Tack för ditt meddelande! Vi återkommer så snart vi kan.
+                Tack för din förfrågan! Vi återkommer med förslag på upplägg och offert.
               </p>
             )}
             {status === 'error' && (
