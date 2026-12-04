@@ -34,21 +34,21 @@ behövs för att gå live. Ärendehantering med Supabase läggs till först när
 ## 1. Arkitektur på Strato
 
 ```
- Besökare ──► www.evbyggkonsult.se (Strato, Apache, HTTPS via Let's Encrypt)
+ Besökare ──► www.evbyggkonsulter.se (Strato, Apache, HTTPS via Let's Encrypt)
                 │  statiska filer från frontend/dist/
                 │
                 │  formulär: POST /api/forfragan.php
                 ▼
              PHP ──► honeypot + validering + max 5 inskick/IP/timme
-                 ├──► SMTP smtp.strato.de:465 ──► info@evbyggkonsult.se  (Reply-To = kunden)
+                 ├──► SMTP smtp.strato.de:465 ──► info@evbyggkonsulter.se  (Reply-To = kunden)
                  └──► kvittens till kunden (fast text, Reply-To = info@)
  Besökare ──► ring-knapp (tel:) ──► företagets telefon
 ```
 
 ### Mappar på servern
 ```
-/                        (SFTP-roten i Strato)
-├── evbyggkonsult/       ← webbroten: domänen pekar hit. Här laddas INNEHÅLLET i frontend/dist/ upp.
+/home/www/               (webbutrymmets rot i Strato)
+├── Evbyggkonsult/       ← webbroten: domänen pekar hit. GitHub Action laddar upp frontend/dist/ hit.
 │   ├── .htaccess
 │   ├── index.html, 404.html, assets/, tjanster/, integritetspolicy/ …
 │   └── api/  forfragan.php, _smtp.php, .htaccess
@@ -60,7 +60,7 @@ Skriptet letar först efter `../../_privat/evbygg-config.php` (sett från `api/`
 
 ### Begränsningar
 - PHP körs inte i `npm run dev` – formulären visar fel lokalt. Testa på servern (testmapp/subdomän).
-- Ingen automatisk deploy från GitHub. Bygg lokalt och ladda upp (se §2).
+- Deploy sker automatiskt med GitHub Actions vid push till `main` (se §2). Inga deploy previews.
 - Strato tillåter bara inloggad brevlåda som avsändare → `mail_from` = `smtp.username`.
 
 ---
@@ -76,15 +76,36 @@ npm run build          # → frontend/dist/
 ```
 Kontrollera att `dist/.htaccess`, `dist/404.html` och `dist/api/forfragan.php` finns.
 
-### Ladda upp (SFTP, t.ex. FileZilla)
-- Server: SFTP-uppgifterna från Strato-panelen (*Hosting → SFTP/SSH*). Saknas SFTP i paketet: FTPS.
-- Ladda upp **innehållet** i `frontend/dist/` till webbroten (inte mappen `dist` i sig).
-- FileZilla: *Server → Tvinga visning av dolda filer* så att `.htaccess` syns.
-- Ta bort gamla filer i `assets/` någon gång ibland (nya byggen får nya filnamn).
-- `evbygg-config.php` laddas upp en gång, separat, till `/_privat/`.
+### Automatiskt: GitHub Actions (`.github/workflows/deploy-strato.yml`)
+Vid varje push till `main` (t.ex. när en gren slås ihop):
+1. `npm ci` → `npm run lint` → `npm run build`. Misslyckas något laddas inget upp.
+2. Kontroll att `.htaccess`, `404.html` och PHP-filerna finns i bygget.
+3. Uppladdning via SFTP (lftp) med Strato-inloggningen `Github-Deploy`, som bara når `/Evbyggkonsult`:
+   först nya `assets/`, sedan resten. Filer som inte längre finns i bygget tas bort.
+   **Rörs aldrig:** `api/config.php` och `.well-known/`.
 
-### Senare (valfritt)
-GitHub Action som bygger och laddar upp via SFTP vid push till `main` (inloggning i GitHub Secrets).
+Resultatet syns under *Actions* på GitHub. Misslyckas en deploy skickar GitHub ett mejl.
+
+**Secrets** (*Settings → Secrets and variables → Actions → New repository secret*):
+
+| Secret | Värde |
+|--------|-------|
+| `STRATO_HOST` | servernamnet under *SFTP & SSH → Detaljer* (`…ssh…strato.hosting`) |
+| `STRATO_USER` | användarnamnet under *SFTP & SSH → Detaljer* (`su…`) |
+| `STRATO_PASSWORD` | lösenordet för SFTP-åtkomsten `Github-Deploy` |
+| `STRATO_REMOTE_DIR` | `/` (inloggningens startkatalog är redan webbroten) |
+| `STRATO_KNOWN_HOSTS` | valfritt: servernyckeln, se nedan |
+
+Valfritt men säkrare: lås servernyckeln. Kör `ssh-keyscan <servernamnet>` och
+klistra in hela utskriften som `STRATO_KNOWN_HOSTS`. Utan den hämtas nyckeln vid varje körning.
+
+### Manuellt (reserv)
+SFTP med t.ex. FileZilla och samma uppgifter. Ladda upp **innehållet** i `frontend/dist/`, och slå
+på *Server → Tvinga visning av dolda filer* så att `.htaccess` kommer med.
+
+### Konfigurationsfilen
+`evbygg-config.php` laddas upp en gång, separat, till `/home/www/_privat/` via Stratos filhanterare
+(*Databaser och webbutrymme → Webbhotellutrymme*) – deploy-inloggningen når inte dit, vilket är meningen.
 
 ---
 
@@ -166,45 +187,45 @@ Bocka av i ordning. Varje steg ska vara klart innan nästa påbörjas.
 
 ### A. Strato-kontot
 - [ ] Kontot står i företagets namn, tvåstegsverifiering på
-- [ ] Domänen `evbyggkonsult.se` registrerad/flyttad till Strato (eller DNS pekar dit)
-- [ ] PHP-version satt till **8.2 eller nyare** (*Hosting → PHP-inställningar*)
-- [ ] Kontrollerat att paketet har SFTP (annars FTPS) och noterat inloggningsuppgifterna
-- [ ] Skapat webbrotsmappen `/evbyggkonsult/` och kopplat domänen **och** `www` till den
-- [ ] SSL (Let's Encrypt) aktiverat för `evbyggkonsult.se` och `www.evbyggkonsult.se`
+- [ ] Domänen `evbyggkonsulter.se` registrerad/flyttad till Strato (eller DNS pekar dit)
+- [ ] PHP-version satt till **8.2 eller nyare** (*Databaser och webbutrymme → PHP-version*)
+- [x] SFTP-åtkomst `Github-Deploy` skapad, startkatalog `/Evbyggkonsult`
+- [ ] Domänen **och** `www` pekar på mappen `/Evbyggkonsult` (*Domännamn → Domänadministration*)
+- [ ] SSL (Let's Encrypt) aktiverat för `evbyggkonsulter.se` och `www.evbyggkonsulter.se`
 - [ ] Personuppgiftsbiträdesavtal (AV-Vertrag) tecknat i panelen
 
 ### B. E-post
-- [ ] Brevlådan `info@evbyggkonsult.se` skapad, starkt lösenord i lösenordshanteraren
+- [ ] Brevlådan `info@evbyggkonsulter.se` skapad, starkt lösenord i lösenordshanteraren
 - [ ] Testat att skicka och ta emot från `info@` (webmail eller mejlprogram)
 - [ ] SPF finns (Strato lägger normalt in det själv) – kontrollera med t.ex. mxtoolbox.com
 - [ ] DKIM aktiverat om Strato erbjuder det för paketet
-- [ ] DMARC: TXT `_dmarc` = `v=DMARC1; p=none; rua=mailto:info@evbyggkonsult.se`
+- [ ] DMARC: TXT `_dmarc` = `v=DMARC1; p=none; rua=mailto:info@evbyggkonsulter.se`
 - [ ] Ska Gmail fortsätta användas? Annars: vidarebefordran eller flytt till `info@`
 
 ### C. Innehåll i koden
 - [ ] `company.ts`: riktigt **org.nr** (nu `556000-0000`)
-- [ ] `company.ts`: `email`/`emailHref` → `info@evbyggkonsult.se` (om Gmail fasas ut)
+- [ ] `company.ts`: `email`/`emailHref` → `info@evbyggkonsulter.se` (om Gmail fasas ut)
 - [ ] `company.ts`: riktiga länkar till Instagram/Facebook, eller ta bort ikonerna i `Footer.tsx`
 - [ ] Telefon och adress stämmer
 - [ ] `PrivacyPolicy.tsx`: leverantörslistan stämmer (ta bort Google om Gmail inte används)
-- [ ] Domänen i canonical/OG (`index.html`, `tjanster/*/index.html`), `robots.txt`, `sitemap.xml`
-      och `.htaccess` är samma: `https://www.evbyggkonsult.se`
+- [x] Domänen i canonical/OG (`index.html`, `tjanster/*/index.html`), `robots.txt`, `sitemap.xml`
+      och `.htaccess` är samma: `https://www.evbyggkonsulter.se`
 - [ ] `npm run lint` och `npm run build` utan fel, ändringarna pushade till GitHub
 
 ### D. Formulärkonfiguration (en gång)
 - [ ] Kopierat `deploy/strato/evbygg-config.example.php` → `evbygg-config.php` (utanför repot)
 - [ ] Fyllt i SMTP-lösenord, `mail_to`, ändrat `rate_limit_salt` till slumpad text
-- [ ] Laddat upp till `/_privat/evbygg-config.php` (inte i webbroten)
+- [ ] Laddat upp till `/home/www/_privat/evbygg-config.php` med Stratos filhanterare (inte i webbroten)
 - [ ] Kontrollerat att den ifyllda filen **inte** finns i git (`git status`)
 
-### E. Första uppladdningen
-- [ ] `npm run build` i `frontend/`
-- [ ] Laddat upp **innehållet** i `frontend/dist/` till `/evbyggkonsult/`, inklusive `.htaccess`
-      och `api/.htaccess`
-- [ ] (Rekommenderat) Testat först på en subdomän/testmapp innan riktiga domänen
+### E. Första uppladdningen (GitHub Actions)
+- [ ] Secrets `STRATO_HOST`, `STRATO_USER`, `STRATO_PASSWORD`, `STRATO_REMOTE_DIR` inlagda (§2)
+- [ ] (Valfritt) `STRATO_KNOWN_HOSTS` inlagd
+- [ ] Push/merge till `main` → *Actions → Deploy till Strato* är grön
+- [ ] Filerna syns i `/Evbyggkonsult` i Stratos filhanterare, inklusive `.htaccess` och `api/`
 
 ### F. Testa på servern
-- [ ] `http://evbyggkonsult.se` → hamnar på `https://www.evbyggkonsult.se/` (en omdirigering)
+- [ ] `http://evbyggkonsulter.se` → hamnar på `https://www.evbyggkonsulter.se/` (en omdirigering)
 - [ ] Hänglås i webbläsaren, inga varningar om blandat innehåll
 - [ ] Alla sidor laddar: `/`, `/integritetspolicy/`, alla 9 `/tjanster/<slug>/`
 - [ ] `/finns-inte` visar 404-sidan
@@ -228,9 +249,10 @@ Bocka av i ordning. Varje steg ska vara klart innan nästa påbörjas.
 - [ ] Rutin för gallring av förfrågningsmejl (12 mån) inlagd i kalendern
 
 ### H. Varje ny deploy
-- [ ] `git pull` → `npm run lint` → `npm run build`
-- [ ] Ladda upp innehållet i `dist/` (skriv över), rör inte `/_privat/`
+- [ ] Arbeta i en gren, slå ihop med `main` när det är klart
+- [ ] *Actions → Deploy till Strato* är grön (annars: läs loggen, rätta, pusha igen)
 - [ ] Snabbtest: startsidan, en tjänstesida, ett formulärinskick
+- [ ] Byts SFTP-lösenordet i Strato: uppdatera `STRATO_PASSWORD` i GitHub
 
 ### Fas 2 – ärendehantering (senare)
 - [ ] Supabase dev/prod (EU) + migration med RLS

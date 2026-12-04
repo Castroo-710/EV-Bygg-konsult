@@ -13,9 +13,9 @@ AddDefaultCharset UTF-8
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-  # 2. evbyggkonsult.se -> www.evbyggkonsult.se (canonical, sitemap and OG use www).
-  RewriteCond %{HTTP_HOST} ^evbyggkonsult\.se$ [NC]
-  RewriteRule ^ https://www.evbyggkonsult.se%{REQUEST_URI} [L,R=301]
+  # 2. evbyggkonsulter.se -> www.evbyggkonsulter.se (canonical, sitemap and OG use www).
+  RewriteCond %{HTTP_HOST} ^evbyggkonsulter\.se$ [NC]
+  RewriteRule ^ https://www.evbyggkonsulter.se%{REQUEST_URI} [L,R=301]
 
   # 3. Folder without trailing slash -> add it, straight to https (Apache would otherwise
   #    redirect to http:// first behind a proxy, giving two redirects).
@@ -31,7 +31,7 @@ AddDefaultCharset UTF-8
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
-  # Turn on when HTTPS has worked for both evbyggkonsult.se and www for a while:
+  # Turn on when HTTPS has worked for both evbyggkonsulter.se and www for a while:
   # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 
   # Built files in /assets/ have a hash in their name -> cache for a year.

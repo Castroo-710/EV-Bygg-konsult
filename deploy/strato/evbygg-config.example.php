@@ -10,20 +10,20 @@ return [
         'host' => 'smtp.strato.de',
         'port' => 465,
         'secure' => 'ssl',            // 'ssl' (465) or 'starttls' (587)
-        'username' => 'info@evbyggkonsult.se',
+        'username' => 'info@evbyggkonsulter.se',
         'password' => 'FYLL-I-LÖSENORDET',
     ],
-    'mail_from' => 'info@evbyggkonsult.se',
+    'mail_from' => 'info@evbyggkonsulter.se',
     'mail_from_name' => 'EV Byggkonsult',
 
     // Who receives the inquiries (one or more addresses).
-    'mail_to' => ['info@evbyggkonsult.se'],
+    'mail_to' => ['info@evbyggkonsulter.se'],
 
     // Receipt to the customer ("vi har tagit emot din förfrågan").
     'send_receipt' => true,
     'receipt_promise' => 'inom en arbetsdag',
-    'receipt_signature' => '072 406 16 34 · www.evbyggkonsult.se',
-    'reply_to' => 'info@evbyggkonsult.se',
+    'receipt_signature' => '072 406 16 34 · www.evbyggkonsulter.se',
+    'reply_to' => 'info@evbyggkonsulter.se',
 
     // Spam protection: max submissions per IP and hour. Change the salt to any random text.
     'rate_limit_per_hour' => 5,

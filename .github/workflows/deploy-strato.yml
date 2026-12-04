@@ -1,0 +1,99 @@
+# Builds the site and uploads it to Strato over SFTP on every push to main
+# (e.g. when a branch is merged). Secrets: Settings -> Secrets and variables -> Actions.
+#   STRATO_HOST         SFTP server, shown under SFTP & SSH -> Detaljer in the Strato panel
+#   STRATO_USER         SFTP username, shown under SFTP & SSH -> Detaljer (su...)
+#   STRATO_PASSWORD     SFTP password
+#   STRATO_REMOTE_DIR   target folder as seen by that login ("/" when its start folder is the web root)
+#   STRATO_KNOWN_HOSTS  optional: pinned host key (ssh-keyscan output). Without it the key is fetched on each run.
+
+name: Deploy till Strato
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Never run two uploads at the same time; a newer push waits for the running one.
+concurrency:
+  group: deploy-strato
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Installera beroenden
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Bygg
+        run: npm run build
+
+      - name: Kontrollera bygget
+        run: |
+          for f in index.html 404.html .htaccess api/.htaccess api/forfragan.php api/_smtp.php; do
+            test -f "dist/$f" || { echo "::error::dist/$f saknas"; exit 1; }
+          done
+
+      - name: Installera lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Lita på Stratos servernyckel
+        env:
+          HOST: ${{ secrets.STRATO_HOST }}
+          KNOWN_HOSTS: ${{ secrets.STRATO_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          if [ -n "$KNOWN_HOSTS" ]; then
+            printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -T 15 "$HOST" > ~/.ssh/known_hosts
+          fi
+          test -s ~/.ssh/known_hosts || { echo "::error::Kunde inte hämta servernyckeln"; exit 1; }
+
+      - name: Ladda upp till Strato
+        env:
+          HOST: ${{ secrets.STRATO_HOST }}
+          USER: ${{ secrets.STRATO_USER }}
+          LFTP_PASSWORD: ${{ secrets.STRATO_PASSWORD }}
+          REMOTE_DIR: ${{ secrets.STRATO_REMOTE_DIR }}
+        run: |
+          REMOTE_DIR="${REMOTE_DIR:-/}"
+          # 1) New assets first, so the old HTML keeps working during the upload.
+          # 2) Then everything else, removing files that are no longer in the build.
+          #    Never touched: api/config.php (form settings) and .well-known/ (SSL validation).
+          lftp -c "
+            set sftp:auto-confirm no
+            set net:max-retries 3
+            set net:timeout 20
+            set cmd:fail-exit yes
+            open --user \"$USER\" --env-password sftp://$HOST
+            mirror --reverse --verbose dist/assets \"${REMOTE_DIR%/}/assets\"
+            mirror --reverse --delete --verbose \
+              --exclude-glob api/config.php \
+              --exclude-glob .well-known/ \
+              dist/ \"$REMOTE_DIR\"
+          "
+
+      - name: Sammanfattning
+        run: |
+          echo "### Deployat till Strato" >> "$GITHUB_STEP_SUMMARY"
+          echo "Commit: \`${GITHUB_SHA::7}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Kontrollera: https://www.evbyggkonsulter.se/" >> "$GITHUB_STEP_SUMMARY"
