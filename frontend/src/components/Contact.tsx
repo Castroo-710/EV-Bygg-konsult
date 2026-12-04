@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Phone, Mail, MapPin, FileImage } from 'lucide-react'
 import { company } from '../data/company'
-import { submitNetlifyForm } from '../lib/netlifyForm'
+import { submitForm } from '../lib/submitForm'
 
 type Status = 'idle' | 'sending' | 'success' | 'error'
 
@@ -15,7 +15,7 @@ export default function Contact() {
     const form = event.currentTarget
 
     try {
-      await submitNetlifyForm('kontakt', form)
+      await submitForm('kontakt', form)
       setStatus('success')
       form.reset()
     } catch {

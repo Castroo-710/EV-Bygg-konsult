@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { company } from '../data/company'
 import { services } from '../data/services'
-import { submitNetlifyForm } from '../lib/netlifyForm'
+import { submitForm } from '../lib/submitForm'
 
 type Status = 'idle' | 'sending' | 'success' | 'error'
 
@@ -21,7 +21,7 @@ export default function Booking() {
     const form = event.currentTarget
 
     try {
-      await submitNetlifyForm('bokning', form)
+      await submitForm('bokning', form)
       setStatus('success')
       form.reset()
     } catch {

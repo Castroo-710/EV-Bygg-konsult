@@ -1,0 +1,50 @@
+# Apache settings for the Strato web host. Vite copies this file to dist/ on build.
+
+Options -Indexes
+DirectoryIndex index.html index.php
+ErrorDocument 404 /404.html
+AddDefaultCharset UTF-8
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 1. Always HTTPS (also correct behind a proxy that sets X-Forwarded-Proto).
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # 2. evbyggkonsult.se -> www.evbyggkonsult.se (canonical, sitemap and OG use www).
+  RewriteCond %{HTTP_HOST} ^evbyggkonsult\.se$ [NC]
+  RewriteRule ^ https://www.evbyggkonsult.se%{REQUEST_URI} [L,R=301]
+
+  # 3. Folder without trailing slash -> add it, straight to https (Apache would otherwise
+  #    redirect to http:// first behind a proxy, giving two redirects).
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^(.*[^/])$ https://%{HTTP_HOST}/$1/ [L,R=301]
+
+  # 4. Hide dotfiles (except .well-known, used for SSL certificates).
+  RewriteRule (^|/)\.(?!well-known/) - [F]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  # Turn on when HTTPS has worked for both evbyggkonsult.se and www for a while:
+  # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+  # Built files in /assets/ have a hash in their name -> cache for a year.
+  <If "%{REQUEST_URI} =~ m#^/assets/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  # HTML must always be fresh so a new deploy shows up at once.
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/xml
+  AddOutputFilterByType DEFLATE application/javascript text/javascript application/json image/svg+xml
+</IfModule>

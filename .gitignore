@@ -141,3 +141,7 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Strato: filled-in form config (contains the SMTP password)
+evbygg-config.php
+frontend/public/api/config.php

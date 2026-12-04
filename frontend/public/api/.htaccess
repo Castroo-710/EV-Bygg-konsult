@@ -1,0 +1,4 @@
+# Only forfragan.php may be called over HTTP. Config and helper files (_*.php) are blocked.
+<FilesMatch "^(config.*\.php|_.*)$">
+  Require all denied
+</FilesMatch>

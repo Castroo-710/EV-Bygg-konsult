@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { company } from '../data/company'
 
-const updated = '27 oktober 2026'
+const updated = '4 december 2026'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -75,13 +75,17 @@ export default function PrivacyPolicy() {
           anlitar vi följande leverantörer, som behandlar uppgifterna för vår räkning:
         </p>
         <ul className="list-disc space-y-1 pl-6">
-          <li>Netlify Inc. – driftar webbplatsen och tar emot formulären</li>
+          <li>
+            STRATO GmbH, Tyskland – driftar webbplatsen, tar emot formulären och levererar vår
+            e-post
+          </li>
           <li>Google LLC – e-post (Gmail)</li>
         </ul>
         <p>
-          Leverantörerna är baserade i USA, vilket innebär att uppgifter kan överföras dit. Båda
-          är anslutna till EU–US Data Privacy Framework, som enligt EU-kommissionen ger en adekvat
-          skyddsnivå. Överföringen omfattas även av EU-kommissionens standardavtalsklausuler.
+          STRATO lagrar uppgifterna inom EU. Google är baserat i USA, vilket innebär att uppgifter
+          kan överföras dit. Google är anslutet till EU–US Data Privacy Framework, som enligt
+          EU-kommissionen ger en adekvat skyddsnivå. Överföringen omfattas även av
+          EU-kommissionens standardavtalsklausuler.
         </p>
       </Section>
 
@@ -89,7 +93,8 @@ export default function PrivacyPolicy() {
         <p>
           Webbplatsen använder inga cookies för spårning eller marknadsföring. Vår driftleverantör
           kan tillfälligt logga tekniska uppgifter som IP-adress för att skydda webbplatsen mot
-          missbruk.
+          missbruk. När du skickar ett formulär sparar vi en hashad kod av din IP-adress i
+          högst en timme för att begränsa skräppost.
         </p>
       </Section>
 
